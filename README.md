@@ -21,6 +21,15 @@
       - [3. Tom linje mellem headers og body](#3-tom-linje-mellem-headers-og-body)
       - [4. Forkert request-line for proxies vs origin-server](#4-forkert-request-line-for-proxies-vs-origin-server)
     - [Opgave 3](#opgave-3)
+      - [1. Bestem den præcise størrelse af svaret i bytes](#1-bestem-den-præcise-størrelse-af-svaret-i-bytes)
+      - [2. Inspicer forespørgslen i en webbrowser](#2-inspicer-forespørgslen-i-en-webbrowser)
+      - [3. Sammenlign de to størrelser](#3-sammenlign-de-to-størrelser)
+      - [4. Formålet med opgaven](#4-formålet-med-opgaven)
+    - [Opgave 4](#opgave-4)
+      - [1. Send HTTP GET til `localhost:8000/index.html` i Node.js](#1-send-http-get-til-localhost8000indexhtml-i-nodejs)
+      - [2. Send HTTP GET til `localhost:8000/do-not-exist.txt` i Node.js](#2-send-http-get-til-localhost8000do-not-existtxt-i-nodejs)
+      - [3. Send HTTP GET til `localhost:8000/index.html` i Node.js hvor serveren ikke køre](#3-send-http-get-til-localhost8000indexhtml-i-nodejs-hvor-serveren-ikke-køre)
+    - [Opgave 5](#opgave-5)
 
 ## ℹ️ Beskrivelse
 
@@ -216,6 +225,126 @@ I klient‑til‑server‑kommunikation skal request-line bruge origin-form:
 GET /[sti] HTTP/1.1
 ```
 
-Ikke en fuld URL (det er proxy‑form).
+Det er ikke en fuld URL.
 
 ### Opgave 3
+
+> Forstå forskellen mellem logisk og fysisk størrelse af HTTP-svar.
+
+#### 1. Bestem den præcise størrelse af svaret i bytes
+
+Når jeg laver forespørgslen med fx `curl`, kan jeg få hele svaret (inkl. headers) med:
+
+```bash
+curl -i http://localhost:3000/ --output response.txt
+# Flaget `-i` sikrer, at både headers og body bliver gemt.
+```
+
+Når jeg checker filen, har den en størrelse på 559 byte.
+
+#### 2. Inspicer forespørgslen i en webbrowser
+
+1. Åbn browserens udviklerværktøjer (F12 eller højreklik → "Inspicér")
+2. Gå til fanen **Netværk**
+3. Indlæs siden http://localhost:3000/
+4. Klik på den relevante forespørgsel
+5. Se på **Størrelse/Size** og **Overført/Transferred**
+
+Her får jeg 559 byte **overført** og 410 byte **loaded**.
+
+#### 3. Sammenlign de to størrelser
+
+Man vil typisk se, at:
+
+- Browseren viser en mindre **overført** størrelse, fordi den modtager et **komprimeret svar**
+- `curl` uden eksplicit accept af komprimering modtager ofte et **ukomprimeret svar**, hvilket er større
+
+Men når det er sagt, så er det ikke tilfældet hos mig, grundet min server ikke komprimere svaret.
+
+#### 4. Formålet med opgaven
+
+Formålet er at:
+
+- Forstå forskellen mellem logisk og fysisk størrelse af HTTP-svar
+- Lære om **HTTP headers**, **forespørgsler og svarstruktur**
+- Se hvordan **komprimering** påvirker datamængden
+- Forstå hvordan **værktøjer som curl og browsere** håndterer forespørgsler forskelligt
+- Øge ens forståelse af netværkstrafik og hvordan den måles og optimeres
+
+### Opgave 4
+
+> opbygge en **HTTP GET-forespørgsel** i **Node.js** uden brug af **højniveau-moduler** som `http`, men i stedet ved at bruge **TCP-sockets** direkte
+
+Kør programmet med:
+
+```bash
+node client.js
+```
+
+#### 1. Send HTTP GET til `localhost:8000/index.html` i Node.js
+
+```text
+CONNECTION_ESTABLISHED: localhost
+PRINT_RESULT: /index.html
+
+HTTP/1.1 200 OK
+Content-Type: text/html
+Date: Wed, 22 Oct 2025 09:29:57 GMT
+Connection: close
+Content-Length: 410
+
+<!doctype html>
+<html lang="da-DK">
+    <head>
+        <meta charset="utf-8">
+        <title>SPAC Cyber</title>
+    </head>
+    <body>
+        <h1>Enkel webside</h1>
+        <p>Prøv fx følgende:</p>
+        <ul>
+            <li>Åbn siden i en webbrowser</li>
+            <li>Hent siden med cURL</li>
+            <li>Hent siden med Netcat</li>
+        </ul>
+    </body>
+</html>
+
+CONNECTION_CLOSED: localhost
+```
+
+#### 2. Send HTTP GET til `localhost:8000/do-not-exist.txt` i Node.js
+
+```text
+CONNECTION_ESTABLISHED: localhost
+PRINT_RESULT: /do-not-exist.txt
+
+HTTP/1.1 404 Not Found
+Date: Wed, 22 Oct 2025 09:31:45 GMT
+Connection: close
+Content-Length: 14
+
+File not found
+
+CONNECTION_CLOSED: localhost
+```
+
+#### 3. Send HTTP GET til `localhost:8000/index.html` i Node.js hvor serveren ikke køre
+
+```text
+ERROR: Couldn't establish a connection
+```
+
+### Opgave 5
+
+> Skriv et lille program, der svarer på HTTP GET-forespørgsler til 
+`localhost:3000/index.html`
+
+Da jeg i forvejen har haft lavet en HTTP server, til at håndtere GET-forespørgsler, har jeg valgt at lave en mere: [simple.server.js](simple.server.js).
+
+Kør programmet med:
+
+```bash
+node simple.server.js
+```
+
